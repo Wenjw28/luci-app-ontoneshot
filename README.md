@@ -198,11 +198,23 @@ bridge link set dev pon0.<组播VLAN> flood off
 
 ### 最终端口参数
 
-| 端口 | learning | flood | mcast_flood |
-| --- | --- | --- | --- |
-| 机顶盒网口 | on | on | on |
-| 点播 VLAN | on | on | **off** |
-| 组播 VLAN | **off** | **off** | on |
+上面三个坑对应三个开关，先说人话：
+
+| 开关 | 管什么 | 关掉是为了 |
+| --- | --- | --- |
+| `learning` | 记住"哪个 MAC 从哪个口进来" | 别把运营商的网关 MAC 错记到组播口 |
+| `flood` | 不知道往哪送的包，往所有口都发一份 | 别把单播乱撒到别的 VLAN |
+| `mcast_flood` | 组播包要不要也往这个口发 | 别把组播原路打回运营商 |
+
+于是每个口设成这样：
+
+| 端口 | learning | flood | mcast_flood | 一句话 |
+| --- | --- | --- | --- | --- |
+| 机顶盒网口 | 开 | 开 | 开 | 普通口，什么都不动 |
+| 点播 VLAN | 开 | 开 | **关** | 组播别回灌运营商 |
+| 组播 VLAN | **关** | **关** | 开 | 别抢网关 MAC、别污染点播口 |
+
+> 记忆口诀：**组播口"只进不出"**（learning/flood 关），**点播口"不收组播"**（mcast_flood 关）。
 
 这三项是 **bridge 运行时参数，不写入 UCI**，network 重启或设备重启后全部丢失。
 插件在 `apply_iptv` 里会设置并自检，另外 `ontoneshot-bridge` 开机服务会自动重打。

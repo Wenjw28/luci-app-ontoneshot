@@ -195,11 +195,24 @@ jobs:
 
             | 文件 | 说明 |
             | --- | --- |
-            | `*.ipk` / `*.apk` | OpenWrt / PonWrt 安装包 |
+            | `*.apk` | PonWrt / ImmortalWrt 快照（apk 包管理） |
+            | `*.ipk` | OpenWrt 23.05 及更早（opkg 包管理） |
             | `*.tar.gz` | 源码包（解压后 `sh install.sh`） |
             | `sha256sums.txt` | 校验和 |
 
-            安装：`opkg install luci-app-ontoneshot_*.ipk`
+            ### 安装
+
+            **apk 系统**（PonWrt、ImmortalWrt 快照，用 `apk --version` 确认）：
+
+            ```sh
+            apk add --allow-untrusted ./luci-app-ontoneshot-*.apk
+            ```
+
+            **opkg 系统**（OpenWrt 23.05 及更早）：
+
+            ```sh
+            opkg install ./luci-app-ontoneshot_*.ipk
+            ```
           files: release/*
           generate_release_notes: true
           draft: false
